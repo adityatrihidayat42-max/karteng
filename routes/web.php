@@ -115,3 +115,17 @@ Route::resource('banoms', Admin\BanomController::class)
     });
 });
 
+
+Route::get('/__karteng-db-check-91f4', function () {
+    try {
+        \\Illuminate\\Support\\Facades\\DB::connection()->getPdo();
+        return response()->json(['database' => 'connected']);
+    } catch (\\Throwable $e) {
+        $message = preg_replace('/(password|pwd)=([^; ]+)/i', '$1=[redacted]', $e->getMessage());
+        return response()->json([
+            'database' => 'failed',
+            'exception' => get_class($e),
+            'message' => substr($message, 0, 500),
+        ], 500);
+    }
+});
