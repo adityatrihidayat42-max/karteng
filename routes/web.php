@@ -114,3 +114,26 @@ Route::resource('banoms', Admin\BanomController::class)
         Route::put('organization', [Admin\OrganizationController::class, 'update'])->name('organization.update');
     });
 });
+
+
+Route::get('/__diag-karteng-6f3c9d2a', function () {
+    try {
+        $connection = \\Illuminate\\Support\\Facades\\DB::connection();
+        $pdo = $connection->getPdo();
+        $tables = $connection->select("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
+        return response()->json([
+            'database' => 'connected',
+            'driver' => $connection->getDriverName(),
+            'database_name' => $connection->getDatabaseName(),
+            'tables_count' => count($tables),
+            'has_migrations' => \\Illuminate\\Support\\Facades\\Schema::hasTable('migrations'),
+            'has_users' => \\Illuminate\\Support\\Facades\\Schema::hasTable('users'),
+        ]);
+    } catch (\\Throwable $e) {
+        return response()->json([
+            'database' => 'failed',
+            'exception' => class_basename($e),
+            'message' => substr(preg_replace('/(password|user)=([^& ]+)/i', '$1=[redacted]', $e->getMessage()), 0, 350),
+        ], 500);
+    }
+});
