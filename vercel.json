@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then php artisan migrate --force && php artisan db:seed --class=AdminBootstrapSeeder --force; fi && npm run build",
   "outputDirectory": "public",
   "functions": {
     "api/index.php": {
@@ -9,8 +9,16 @@
     }
   },
   "routes": [
-    { "src": "^/(?:.*\\.php)?$", "dest": "/api/index.php" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/api/index.php" }
+    {
+      "src": "^/(?:.*\\.php)?$",
+      "dest": "/api/index.php"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
   ]
 }
