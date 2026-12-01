@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\User;
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Facades\\Hash;
-use Spatie\\Permission\\Models\\Role;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class AdminBootstrapSeeder extends Seeder
 {
@@ -27,7 +27,7 @@ class AdminBootstrapSeeder extends Seeder
 
         if (! $user->exists) {
             if (! $password) {
-                throw new \\RuntimeException('KARTENG_ADMIN_PASSWORD is required to create the initial admin.');
+                throw new \RuntimeException('KARTENG_ADMIN_PASSWORD is required to create the initial admin.');
             }
 
             $user->name = 'Administrator';
