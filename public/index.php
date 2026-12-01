@@ -19,6 +19,7 @@ require __DIR__.'/../vendor/autoload.php';
 // Bootstrap Laravel...
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
+$app->boot();
 
 // One-time safe bootstrap for a newly provisioned production PostgreSQL database.
 // The advisory lock prevents parallel serverless cold starts from racing migrations.
