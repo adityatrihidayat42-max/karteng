@@ -19,7 +19,7 @@ require __DIR__.'/../vendor/autoload.php';
 // Bootstrap Laravel...
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
-$app->boot();
+$app->make(\Illuminate\Contracts\Http\Kernel::class)->bootstrap();
 
 // One-time safe bootstrap for a newly provisioned production PostgreSQL database.
 // The advisory lock prevents parallel serverless cold starts from racing migrations.
@@ -52,13 +52,13 @@ if (getenv('VERCEL_ENV') === 'production' && env('DB_CONNECTION') === 'pgsql') {
             }
         }
     } catch (\Throwable $e) {
-        report($e);
+        error_log('Karteng bootstrap: '.$e->getMessage());
     } finally {
         if ($lockAcquired) {
             try {
                 DB::selectOne('SELECT pg_advisory_unlock(2026120101)');
             } catch (\Throwable $unlockError) {
-                report($unlockError);
+                error_log('Karteng unlock: '.$unlockError->getMessage());
             }
         }
     }
