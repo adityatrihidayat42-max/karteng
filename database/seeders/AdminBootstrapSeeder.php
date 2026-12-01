@@ -39,6 +39,12 @@ class AdminBootstrapSeeder extends Seeder
             if (! $user->name) {
                 $user->name = 'Administrator';
             }
+
+            // Allow a configured recovery password to replace an old/unknown hash.
+            if ($password && ! Hash::check($password, $user->password)) {
+                $user->password = Hash::make($password);
+            }
+
             $user->save();
         }
 
