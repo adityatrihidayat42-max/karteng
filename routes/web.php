@@ -118,7 +118,7 @@ Route::resource('banoms', Admin\BanomController::class)
 
 Route::get('/__karteng-db-check-91f4', function () {
     try {
-        \Illuminate\\Support\\Facades\\DB::connection()->getPdo();
+        \Illuminate\Support\Facades\DB::connection()->getPdo();
         return response()->json(['database' => 'connected']);
     } catch (\Throwable $e) {
         $message = preg_replace('/(password|pwd)=([^; ]+)/i', '$1=[redacted]', $e->getMessage());
