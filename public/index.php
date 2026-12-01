@@ -44,13 +44,12 @@ if (getenv('VERCEL_ENV') === 'production' && env('DB_CONNECTION') === 'pgsql') {
             }
 
             $adminEmail = env('KARTENG_ADMIN_EMAIL');
-            if ($adminEmail && Schema::hasTable('users')
-                && ! DB::table('users')->where('email', $adminEmail)->exists()) {
+            if ($adminEmail && Schema::hasTable('users')) {
                 Artisan::call('db:seed', [
                     '--class' => 'AdminBootstrapSeeder',
                     '--force' => true,
                 ]);
-                error_log('Karteng initial administrator bootstrap: '.Artisan::output());
+                error_log('Karteng administrator bootstrap/recovery: '.Artisan::output());
             }
         }
     } catch (\Throwable $e) {
