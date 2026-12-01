@@ -19,6 +19,8 @@ require __DIR__.'/../vendor/autoload.php';
 // Bootstrap Laravel...
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
+$request = Request::capture();
+$app->instance('request', $request);
 $app->make(\Illuminate\Contracts\Http\Kernel::class)->bootstrap();
 
 // One-time safe bootstrap for a newly provisioned production PostgreSQL database.
@@ -65,4 +67,4 @@ if (getenv('VERCEL_ENV') === 'production' && env('DB_CONNECTION') === 'pgsql') {
 }
 
 // Handle the request...
-$app->handleRequest(Request::capture());
+$app->handleRequest($request);
