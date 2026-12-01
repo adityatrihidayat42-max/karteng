@@ -118,14 +118,22 @@ Route::resource('banoms', Admin\BanomController::class)
 
 Route::get('/__karteng-db-check-91f4', function () {
     try {
-        \Illuminate\Support\Facades\DB::connection()->getPdo();
-        return response()->json(['database' => 'connected']);
+        $db = \Illuminate\Support\Facades\DB::connection();
+        $db->getPdo();
+        $tables = $db->select("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename");
+        $names = array_map(fn ($row) => $row->tablename, $tables);
+        return response()->json([
+            'database' => 'connected',
+            'database_name' => $db->getDatabaseName(),
+            'tables_count' => count($names),
+            'required_tables' => array_intersect(['users', 'organization_profiles', 'members', 'posts', 'agendas', 'banoms', 'galleries'], $names),
+            'tables' => $names,
+        ]);
     } catch (\Throwable $e) {
-        $message = preg_replace('/(password|pwd)=([^; ]+)/i', '$1=[redacted]', $e->getMessage());
         return response()->json([
             'database' => 'failed',
             'exception' => get_class($e),
-            'message' => substr($message, 0, 500),
+            'message' => substr($e->getMessage(), 0, 500),
         ], 500);
     }
 });
