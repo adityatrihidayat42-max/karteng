@@ -120,20 +120,22 @@ Route::get('/__karteng-db-check-91f4', function () {
     try {
         $db = \Illuminate\Support\Facades\DB::connection();
         $db->getPdo();
-        $tables = $db->select("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename");
-        $names = array_map(fn ($row) => $row->tablename, $tables);
+        $email = env('KARTENG_ADMIN_EMAIL');
+        $user = $email ? \App\Models\User::where('email', $email)->first() : null;
         return response()->json([
             'database' => 'connected',
             'database_name' => $db->getDatabaseName(),
-            'tables_count' => count($names),
-            'required_tables' => array_intersect(['users', 'organization_profiles', 'members', 'posts', 'agendas', 'banoms', 'galleries'], $names),
-            'tables' => $names,
+            'migrations' => $db->table('migrations')->count(),
+            'tables_count' => count($db->select("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")),
+            'admin_exists' => (bool) $user,
+            'admin_active' => $user?->status === 'active',
+            'admin_roles' => $user ? $user->getRoleNames()->all() : [],
         ]);
     } catch (\Throwable $e) {
         return response()->json([
             'database' => 'failed',
             'exception' => get_class($e),
-            'message' => substr($e->getMessage(), 0, 500),
+            'message' => substr($e->getMessage(), 0, 300),
         ], 500);
     }
 });
